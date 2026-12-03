@@ -6,6 +6,7 @@
   function db(){return dbPromise||=(new Promise((resolve,reject)=>{const r=indexedDB.open('nous-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('Audio storage is unavailable. Download the audio to keep it.'));}));}
   async function clipStore(id,blob){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction('clips','readwrite');t.objectStore('clips').put(blob,id);t.oncomplete=resolve;t.onerror=()=>reject(Error('Audio storage is full. Download the audio to keep it.'));});}
   async function clipRead(id){const d=await db();return new Promise((resolve,reject)=>{const r=d.transaction('clips').objectStore('clips').get(id);r.onsuccess=()=>resolve(r.result);r.onerror=reject;});}
+  window.audioClips={read:clipRead,store:clipStore};
   window.bindAudioArtifacts=()=>{
     artifactURLs.forEach(URL.revokeObjectURL);artifactURLs=[];
     document.querySelectorAll('[data-audio-id]').forEach(async el=>{try{const blob=await clipRead(el.dataset.audioId);if(!el.isConnected)return;if(!blob)throw Error('Audio is no longer on this device. The transcript is preserved.');const url=URL.createObjectURL(blob);artifactURLs.push(url);el.querySelector('audio').src=url;const a=el.querySelector('a');a.href=url;a.hidden=false;}catch(e){if(el.isConnected){el.querySelector('p[role=status]').textContent=e.message;el.querySelector('audio').hidden=true;}}});

@@ -64,5 +64,37 @@ assert.ok(source.includes("download('Nous-workspace.json',JSON.stringify({nous:'
 assert.ok(source.includes('askResults:undefined,showAskResult:undefined'),'Answers from Ask are not part of a backup');
 assert.ok(source.includes('<input type="file" id="workspace-import" accept="application/json,.json" hidden aria-label="Workspace file to restore">'),'The Help dialog must hold the file input');
 assert.ok(/function restoreWorkspace\(file\)\{[^\n]*if\(!read\)\{toast\([^\n]*if\(!confirm\([^\n]*state=w;save\(\);/.test(source),'A restore must refuse a bad file, then ask, then replace and save');
-assert.ok(source.includes("state=stored?.objects?.length&&stored?.branches?.length?stored:structuredClone(seed)"),'Loading must still fall back to the starting workspace');
-console.log('PASS workspace: a backup restores unchanged and damaged files are cleaned or refused');
+// Loading: the stored text goes through the same reader as a backup file.
+const loadFound=source.match(/function loadWorkspace\(text\)\{[^\n]*\}/);
+assert.ok(loadFound,'app.js must define loadWorkspace(text) on one line');
+const loadWorkspace=new Function('readWorkspace','seed',loadFound[0]+';return loadWorkspace;')(readWorkspace,seed);
+let l=loadWorkspace(null);
+assert.deepEqual([l.workspace,l.rejected,l.skipped],[seed,null,0],'Nothing stored opens the starting workspace');
+assert.notEqual(l.workspace,seed,'The starting workspace must be a copy');
+l=loadWorkspace('not json');
+assert.deepEqual([l.workspace,l.rejected],[seed,'not json'],'Stored text that cannot be read opens the starting workspace and is handed back for safekeeping');
+w=copy();w.view='decisions';w.selected=first.id;w.askResults={main:{html:'<script>'}};w.showAskResult=true;
+l=loadWorkspace(JSON.stringify(w));
+assert.deepEqual(l.workspace,{...seed,view:'decisions'},'A clean stored workspace loads whole, on the view it was left on, with nothing selected and no Ask result');
+assert.equal(l.rejected,null,'A clean stored workspace is not set aside');
+for(const view of ['<b>','actions',5]){w=copy();w.view=view;assert.equal(loadWorkspace(JSON.stringify(w)).workspace.view,'map','An unknown view falls back to the map');}
+w=copy();w.objects.push({...first,id:'"><img src=x onerror=alert(1)>'});
+let stored=JSON.stringify(w);l=loadWorkspace(stored);
+assert.deepEqual([l.workspace.objects,l.skipped,l.rejected],[seed.objects,1,stored],'A damaged stored workspace loses only its damaged entries, and the original text is handed back');
+assert.ok(source.includes('loaded=loadWorkspace(text)'),'The page must load through loadWorkspace');
+assert.ok(source.includes("localStorage.setItem(key+'-rejected',loaded.rejected)"),'Stored text that was changed or refused must be kept under its own key');
+
+// Audio: a backup carries the clips its objects use, and nothing else.
+const clip='c0ffee00-0000-4000-8000-000000000001',sound={mime:'audio/mpeg',data:'AQID'};
+w=copy();w.objects[0]={...first,audioId:clip};w.objects[1]={...w.objects[1],audioId:'"><x'};
+r=read({nous:'workspace',version:1,workspace:w,audio:{[clip]:sound,other:sound,'"><x':sound}});
+assert.equal(r.workspace.objects[0].audioId,clip,'A safe audio id is kept');
+assert.equal(r.workspace.objects[1].audioId,undefined,'An unsafe audio id is dropped');
+assert.deepEqual(r.audio,{[clip]:sound},'Only clips that a kept object uses come back');
+for(const bad of [{mime:'text/html',data:'AQID'},{mime:'audio/mpeg',data:'<b>'},{mime:'audio/mpeg',data:5},{mime:'audio/mpeg'},null,'x'])assert.deepEqual(read({nous:'workspace',version:1,workspace:w,audio:{[clip]:bad}}).audio,{},'A clip that is not audio in base64 is left out');
+assert.deepEqual(read({nous:'workspace',version:1,workspace:w}).audio,{},'A backup made before audio was included still loads');
+assert.deepEqual(read({nous:'workspace',version:1,workspace:w,audio:[sound]}).audio,{},'Audio in the wrong shape is ignored');
+assert.ok(source.includes('state=w;save();restoreClips(read.audio);'),'A restore must put the clips back after it replaces the workspace');
+assert.ok(/async function backupWorkspace\(\)\{[^\n]*window\.audioClips\?\.read\(id\)[^\n]*,audio\},null,2\)/.test(source),'A backup must read each clip and write it into the file');
+assert.ok(fs.readFileSync(path.join(__dirname,'..','app','audio-tools.js'),'utf8').includes('window.audioClips={read:clipRead,store:clipStore};'),'audio-tools.js must share its clip store');
+console.log('PASS workspace: backups and the stored workspace are cleaned, damaged ones are set aside, and clips travel with a backup');

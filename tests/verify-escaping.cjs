@@ -8,7 +8,7 @@ const line=pattern=>{const found=source.match(pattern);assert.ok(found,`app.js m
 const names=['node','renderObjectList','renderMapHeading','renderTray','renderInspector','renderBranches','renderEvidence','renderDecisions','renderDocument'];
 const code=[line(/^const esc = [^\n]*$/m),line(/^const badge = [^\n]*$/m),...names.map(name=>line(new RegExp(`^function ${name}[(].*$`,'m')))].join('\n');
 
-// A stored workspace is read back without checks, so an id or a type can hold anything.
+// A stored workspace is cleaned when it loads. The escaping stays as the second guard, so these checks assume an id or a type can hold anything.
 const bad='x"><img src=x onerror=1>';
 const object=(id,type,extra={})=>({id,type,title:'Title',body:'Body',state:'Idea',origin:'You',note:'Note',branch:bad,links:[],...extra});
 const objects=[object(bad,'evidence'),object(bad+'2','decision'),object(bad+'3','claim',{links:[bad,'A1'],pos:{x:1,y:2}}),object('A1',bad),object('A2','assumption')];
