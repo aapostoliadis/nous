@@ -97,4 +97,33 @@ assert.deepEqual(read({nous:'workspace',version:1,workspace:w,audio:[sound]}).au
 assert.ok(source.includes('state=w;save();restoreClips(read.audio);'),'A restore must put the clips back after it replaces the workspace');
 assert.ok(/async function backupWorkspace\(\)\{[^\n]*window\.audioClips\?\.read\(id\)[^\n]*,audio\},null,2\)/.test(source),'A backup must read each clip and write it into the file');
 assert.ok(fs.readFileSync(path.join(__dirname,'..','app','audio-tools.js'),'utf8').includes('window.audioClips={read:clipRead,store:clipStore};'),'audio-tools.js must share its clip store');
-console.log('PASS workspace: backups and the stored workspace are cleaned, damaged ones are set aside, and clips travel with a backup');
+// A failed save names the cause and points at the backup, which still works because it is built from memory.
+const pick=name=>{const f=source.match(new RegExp('function '+name+'\\([^\\n]*\\}'));assert.ok(f,'app.js must define '+name+' on one line');return f[0]};
+const saveFailure=new Function(pick('saveFailure')+';return saveFailure;')();
+const full=saveFailure({name:'QuotaExceededError'}),blocked=saveFailure(new Error('SecurityError'));
+assert.equal(full.label,'Not saved · storage full');
+assert.equal(blocked.label,'Session only · storage unavailable');
+assert.notEqual(saveFailure(undefined).label,full.label,'A failure with no error object must not be called a full store');
+for(const f of [full,blocked])assert.ok(f.note.includes('Back up workspace'),'A failed save must point at the backup');
+assert.ok(source.includes("localStorage.setItem(key,JSON.stringify(state));saveWarned=false;"),'A save that works must clear the warning so the next failure is reported');
+assert.ok(/catch\(e\)\{const f=saveFailure\(e\);\$\('#save-status'\)\.textContent=f\.label;if\(!saveWarned\)\{saveWarned=true;toast\(f\.note\)\}\}/.test(source),'A failed save must set the top bar label and toast once');
+
+// The opening toast counts correctly and only promises a kept copy when storing it worked.
+const loadMessage=new Function(pick('loadMessage')+';return loadMessage;')();
+assert.equal(loadMessage(1,true),'1 damaged entry was left out of the saved workspace. The original is kept in this browser. Open Help to download it.');
+assert.ok(loadMessage(3,true).startsWith('3 damaged entries were left out'));
+assert.ok(loadMessage(0,true).startsWith('The saved workspace could not be read'));
+assert.ok(!loadMessage(2,false).includes('is kept in this browser')&&loadMessage(2,false).includes('until this tab closes'),'When the original could not be stored the toast must say so');
+assert.ok(source.includes("catch{kept=false;unkept=loaded.rejected}loadNote=loadMessage(loaded.skipped,kept)"),'An original that storage refused must be held in memory and reported as not kept');
+
+// The set-aside original can leave: Help offers it as a file and can discard it after asking.
+const setAsideFile=new Function(pick('setAsideFile')+';return setAsideFile;')();
+assert.deepEqual(setAsideFile('{"a":1}'),{name:'Nous-set-aside-workspace.json',type:'application/json',size:'7 characters'});
+assert.deepEqual(setAsideFile('not json'),{name:'Nous-set-aside-workspace.txt',type:'text/plain',size:'8 characters'});
+assert.equal(setAsideFile('x'.repeat(4096)).size,'about 4 KB');
+assert.ok(source.includes("function setAsideText(){try{return localStorage.getItem(key+'-rejected')??unkept}catch{return unkept}}"),'The set-aside original must be read from storage, then from memory');
+assert.ok(source.includes('id="set-aside-download">Download the original</button>')&&source.includes('id="set-aside-discard">Discard the original</button>'),'Help must offer to download and to discard the set-aside original');
+assert.ok(source.includes("$('#set-aside-download').onclick=()=>download(f.name,aside,f.type)"),'The download must hand over the original text unchanged');
+assert.ok(/function discardSetAside\(\)\{if\(!confirm\([^\n]*return;try\{localStorage\.removeItem\(key\+'-rejected'\)\}catch\{\}unkept=null;/.test(source),'Discarding must ask first, then clear storage and memory');
+
+console.log('PASS workspace: backups and the stored workspace are cleaned, damaged ones are set aside and can be downloaded or discarded, a failed save says so, and clips travel with a backup');
