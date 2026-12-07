@@ -96,7 +96,7 @@ assert.deepEqual(read({nous:'workspace',version:1,workspace:w}).audio,{},'A back
 assert.deepEqual(read({nous:'workspace',version:1,workspace:w,audio:[sound]}).audio,{},'Audio in the wrong shape is ignored');
 assert.ok(source.includes('state=w;save();restoreClips(read.audio);'),'A restore must put the clips back after it replaces the workspace');
 assert.ok(/async function backupWorkspace\(\)\{[^\n]*window\.audioClips\?\.read\(id\)[^\n]*,audio\},null,2\)/.test(source),'A backup must read each clip and write it into the file');
-assert.ok(fs.readFileSync(path.join(__dirname,'..','app','audio-tools.js'),'utf8').includes('window.audioClips={read:clipRead,store:clipStore};'),'audio-tools.js must share its clip store');
+assert.ok(fs.readFileSync(path.join(__dirname,'..','app','audio-tools.js'),'utf8').includes('window.audioClips={read:clipRead,store:clipStore,remove:clipRemove,keys:clipKeys};'),'audio-tools.js must share its clip store, with remove and keys for the sweep');
 // A failed save names the cause and points at the backup, which still works because it is built from memory.
 const pick=name=>{const f=source.match(new RegExp('function '+name+'\\([^\\n]*\\}'));assert.ok(f,'app.js must define '+name+' on one line');return f[0]};
 const saveFailure=new Function(pick('saveFailure')+';return saveFailure;')();
@@ -126,4 +126,30 @@ assert.ok(source.includes('id="set-aside-download">Download the original</button
 assert.ok(source.includes("$('#set-aside-download').onclick=()=>download(f.name,aside,f.type)"),'The download must hand over the original text unchanged');
 assert.ok(/function discardSetAside\(\)\{if\(!confirm\([^\n]*return;try\{localStorage\.removeItem\(key\+'-rejected'\)\}catch\{\}unkept=null;/.test(source),'Discarding must ask first, then clear storage and memory');
 
-console.log('PASS workspace: backups and the stored workspace are cleaned, damaged ones are set aside and can be downloaded or discarded, a failed save says so, and clips travel with a backup');
+// Deleting an object takes it out of one branch only, with the links to it and its history there.
+const withoutObject=new Function(pick('withoutObject')+';return withoutObject;')();
+const delWs={goal:'g',branch:'main',branches:[{id:'main'},{id:'alt'}],objects:[{id:'A',branch:'main',links:['B']},{id:'B',branch:'main',links:['A']},{id:'A',branch:'alt',links:[]},{id:'B',branch:'alt',links:['A']}],history:[{id:'A',text:'seed'},{id:'A',branch:'main',text:'m'},{id:'A',branch:'alt',text:'a'},{id:'B',branch:'main',text:'b'}]};
+const delBefore=JSON.stringify(delWs),delMain=withoutObject(delWs,'A','main');
+assert.equal(JSON.stringify(delWs),delBefore,'withoutObject must not change the workspace it is given');
+assert.deepEqual(delMain.objects.map(o=>o.branch+' '+o.id),['main B','alt A','alt B'],'Only the copy in the named branch is deleted');
+assert.deepEqual(delMain.objects[0].links,[],'Links to the deleted object are removed in that branch');
+assert.deepEqual(delMain.objects[2].links,['A'],'Links in another branch are left alone');
+assert.deepEqual(delMain.history.map(h=>h.text),['seed','a','b'],'History of the deleted copy goes, shared history stays while another branch has the object');
+assert.deepEqual(withoutObject(delMain,'A','alt').history.map(h=>h.text),['b'],'When the last copy goes, all of its history goes');
+assert.equal(delMain.goal,'g');assert.equal(delMain.branches,delWs.branches);
+assert.ok(/function deleteObject\(id\)\{const o=obj\(id\);if\(!o\)return;if\(state\.objects\.length<2\)\{toast\([^\n]*return\}[^\n]*if\(!confirm\([^\n]*\)\)return;state=withoutObject\(state,id,state\.branch\);state\.selected=null;render\(\);/.test(source),'Deleting must keep the last object, ask first, then remove, close the inspector and render');
+assert.ok(source.includes('<button class="danger" data-delete="${esc(o.id)}">Delete object</button>'),'The inspector must offer Delete object');
+assert.ok(source.includes("document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteObject(b.dataset.delete));"),'The Delete object button must be wired up');
+
+// A clip is swept only when nothing in memory or in storage still names it.
+const unusedClips=new Function(pick('unusedClips')+';return unusedClips;')();
+assert.deepEqual(unusedClips(['c1','c2','c3','c4',5],[{id:'A',audioId:'c1'},{id:'B'}],['{"audioId":"c2"}',null,'x c3 y']),['c4']);
+assert.deepEqual(unusedClips([],[],[null]),[]);
+assert.ok(source.includes("const texts=[localStorage.getItem(key),setAsideText()];await Promise.all(unusedClips(keys,state.objects,texts).map(k=>clips.remove(k)))}catch{}}"),'The sweep must check the stored workspace and the set-aside original, and remove nothing when storage cannot be read');
+assert.ok(source.includes('restoreClips(read.audio);sweepClips();'),'Restoring a backup must sweep the clips it replaced');
+assert.ok(source.includes("addEventListener('load',sweepClips)"),'Opening Nous must sweep clips nothing uses');
+assert.ok(source.includes("render();([...document.querySelectorAll('#surface [data-object]')].find(b=>b.checkVisibility?.())||$('#add-object')).focus({preventScroll:true});toast(`Deleted “${o.title}”`);sweepClips()}"),'After deleting, focus must land on something visible and the freed clip must be swept');
+const audioSource=fs.readFileSync(path.join(__dirname,'..','app','audio-tools.js'),'utf8');
+assert.ok(audioSource.includes("t.objectStore('clips').delete(id);t.oncomplete=resolve")&&audioSource.includes("objectStore('clips').getAllKeys()"),'remove and keys must use the clips store');
+
+console.log('PASS workspace: backups and the stored workspace are cleaned, damaged ones are set aside and can be downloaded or discarded, a failed save says so, an object can be deleted from a branch, unused clips are swept, and clips travel with a backup');
