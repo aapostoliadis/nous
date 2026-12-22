@@ -28,7 +28,7 @@ h1{font-size:30px;font-weight:500;letter-spacing:-1.1px;line-height:1.22;margin:
 .views button[aria-selected=true]{background:linear-gradient(180deg,#fff,#f9f9fa);color:var(--ink);font-weight:500;box-shadow:0 2px 4px #0000000a,0 8px 20px #15182304}
 .views button[aria-selected=true]:after{display:none}
 .view-right{gap:18px;font-size:12px}.view-right button{border:1px solid #fff;background:#ffffffb3;border-radius:99px;padding:12px 18px;font-size:12px;color:#151823}
-main{gap:24px;margin:0 32px;height:calc(100vh - 458px);min-height:552px}
+main{gap:24px;margin:0 32px;height:calc(100vh - 458px);height:calc(100dvh - 458px);min-height:552px}
 #surface{background:#ffffff70;border:1px solid #fff;border-radius:var(--panel-radius);box-shadow:0 4px 24px #15182302}
 #inspector{width:330px;border:1px solid #fff;border-radius:var(--panel-radius);padding:26px 24px;background:linear-gradient(#ffffffbd,#ffffffbd),url('assets/workspace-texture.webp') center bottom/cover;box-shadow:0 4px 24px #15182303;scrollbar-width:thin;scrollbar-color:#c4c8d3 transparent}
 .inspector-eyebrow{font-size:12px;letter-spacing:1.4px;color:#6b7280;margin-bottom:22px}.inspector-eyebrow button{width:26px;height:26px;border-radius:50%;background:#ffffff90}
