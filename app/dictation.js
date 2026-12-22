@@ -25,7 +25,7 @@
     if(recorder){recorder.onstart=null;recorder.onstop=null;recorder.ondataavailable=null;recorder.onerror=null;if(recorder.state!=='inactive')recorder.stop();recorder=null;}
     release();recording=null;controls('idle');message(text);
   }
-  function encoded(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('The recording could not be read. Please try again.'));reader.readAsDataURL(blob);});}
+  function encoded(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('The recording could not be read. Try again.'));reader.readAsDataURL(blob);});}
   async function transcribe(token){
     if(token!==generation||!recording)return;
     controls('transcribing');message('Transcribing with OpenAI. Your microphone is off.');
@@ -45,7 +45,7 @@
       const response=await fetch('/api/audio',{method:'POST',headers:{'Content-Type':'application/json',...window.providerHeaders?.('openai')},signal:controller.signal,body:JSON.stringify({model,file})});
       const result=await response.json().catch(()=>null);if(!response.ok||!result)throw Error(result?.error||'Speech could not be transcribed. Retry the recording.');
       if(token!==generation)return;
-      const text=typeof result.text==='string'?result.text.trim():'';if(!text)throw Error('No speech was detected. Please record again.');
+      const text=typeof result.text==='string'?result.text.trim():'';if(!text)throw Error('No speech was detected. Record again.');
       // Insert at the original caret only if the user has not edited the field meanwhile.
       const unchanged=input.value===anchor.value;
       const before=unchanged?input.value.slice(0,anchor.start):input.value;
@@ -63,7 +63,7 @@
     // A short tail protects the final syllable. Tracks stay open until the final data event.
     tail=setTimeout(()=>{
       if(phase!=='finishing'||!recorder)return;
-      watchdog=setTimeout(()=>discard('The recording could not finish. Please record again.'),5000);
+      watchdog=setTimeout(()=>discard('The recording could not finish. Record again.'),5000);
       if(recorder.state!=='inactive')recorder.stop();
     },400);
   }
@@ -80,9 +80,9 @@
       const captured=await navigator.mediaDevices.getUserMedia({audio:true});
       if(token!==generation){captured.getTracks().forEach(t=>t.stop());return;}stream=captured;
       recorder=new MediaRecorder(stream,{mimeType:mime});let parts=[],bytes=0;
-      recorder.ondataavailable=e=>{if(token!==generation)return;if(e.data.size){parts.push(e.data);bytes+=e.data.size;if(bytes>12*1024*1024){discard('The recording was too large. Please try a shorter message.');}}};
+      recorder.ondataavailable=e=>{if(token!==generation)return;if(e.data.size){parts.push(e.data);bytes+=e.data.size;if(bytes>12*1024*1024){discard('The recording was too large. Try a shorter message.');}}};
       recorder.onerror=()=>{if(token===generation)discard('Microphone recording failed. Your text is unchanged.');};
-      recorder.onstop=()=>{release();if(token!==generation)return;recording=new Blob(parts,{type:mime});parts=[];recorder=null;if(!recording.size){recording=null;controls('idle');message('No audio was captured. Please try again.',true);return;}transcribe(token);};
+      recorder.onstop=()=>{release();if(token!==generation)return;recording=new Blob(parts,{type:mime});parts=[];recorder=null;if(!recording.size){recording=null;controls('idle');message('No audio was captured. Try again.',true);return;}transcribe(token);};
       recorder.onstart=()=>{
         if(token!==generation)return;
         controls('recording');const started=Date.now();let warned=false;

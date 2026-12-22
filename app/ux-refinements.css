@@ -223,3 +223,5 @@ dialog,.review-panel,.inspector-scroll,.map-tray ul,.audio-result pre,.model-pro
 .workspace-backup{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 #set-aside{margin-top:16px}
 #inspector .inspector-controls button.danger,#inspector .inspector-controls button.danger:hover{color:var(--danger-text)}
+/* viewport-fit=cover: keep content clear of side notches in landscape */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}

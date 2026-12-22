@@ -41,7 +41,7 @@ async function readProviderStream(response,mode,onProgress,signal,onSource=()=>{
     const data=block.split('\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trimStart()).join('\n');
     if(!data)return;
     if(data==='[DONE]'){done=true;return;}
-    let e;try{e=JSON.parse(data);}catch{streamError('The response stream was unreadable. Please try again.');}
+    let e;try{e=JSON.parse(data);}catch{streamError('The response stream was unreadable. Try again.');}
     if(e.type==='error'||e.error||['response.failed','response.incomplete'].includes(e.type))streamError('The provider interrupted the answer. No changes were made.');
     let delta='';
     if(mode==='responses'){
@@ -90,7 +90,7 @@ async function readProviderStream(response,mode,onProgress,signal,onSource=()=>{
   buffer+=decoder.decode();if(buffer.trim())event(buffer);
   signal?.throwIfAborted();
   if(mode==='chat')finished=reason==='stop'&&done;
-  if(!finished)streamError('The connection ended before the answer was complete. No changes were made. Please retry.');
+  if(!finished)streamError('The connection ended before the answer was complete. No changes were made. Retry.');
   return output;
 }
 module.exports={partialAnswer,readProviderStream};

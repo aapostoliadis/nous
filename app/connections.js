@@ -61,9 +61,9 @@
       if(item.type==='complete')result=item.result;
     }
     try{
-      while(true){signal.throwIfAborted();const chunk=await reader.read();if(chunk.done)break;total+=chunk.value.byteLength;if(total>16000000)throw Error('The response was too large. Please retry with a smaller request.');buffer+=decoder.decode(chunk.value,{stream:true});let end;while((end=buffer.indexOf('\n'))!==-1){event(buffer.slice(0,end));buffer=buffer.slice(end+1);}}
+      while(true){signal.throwIfAborted();const chunk=await reader.read();if(chunk.done)break;total+=chunk.value.byteLength;if(total>16000000)throw Error('The response was too large. Retry with a smaller request.');buffer+=decoder.decode(chunk.value,{stream:true});let end;while((end=buffer.indexOf('\n'))!==-1){event(buffer.slice(0,end));buffer=buffer.slice(end+1);}}
       buffer+=decoder.decode();if(buffer.trim())event(buffer);signal.throwIfAborted();
-      if(!result)throw Error('The connection ended before the answer was complete. Please retry.');return result;
+      if(!result)throw Error('The connection ended before the answer was complete. Retry.');return result;
     }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
   }
 
