@@ -225,3 +225,6 @@ dialog,.review-panel,.inspector-scroll,.map-tray ul,.audio-result pre,.model-pro
 #inspector .inspector-controls button.danger,#inspector .inspector-controls button.danger:hover{color:var(--danger-text)}
 /* viewport-fit=cover: keep content clear of side notches in landscape */
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* UX audit quick wins: readable body text, and the missing-key status is an action */
+.context-lead,.node p{font-size:14px}
+.key-needed{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:24px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
