@@ -71,7 +71,7 @@
   selector.value=['openai','anthropic','local'].includes(preferred)?preferred:'openai';
   function describe() {
     const p=providers.find(p=>p.id===selector.value);
-    connection.textContent=selector.value==='local'?'Local commands':ready(p)?(modelsLoading?'Loading models…':modelError||'Ready'):p?'API key needed':'Checking connection…';
+    const needsKey=selector.value!=='local'&&!!p&&!ready(p);connection.textContent=selector.value==='local'?'Local commands':ready(p)?(modelsLoading?'Loading models…':modelError||'Ready'):p?'':'Checking connection…';if(needsKey){const add=document.createElement('button');add.type='button';add.className='key-needed';add.textContent='API key needed';add.onclick=()=>document.getElementById('connections').click();connection.append(add);}
     connection.dataset.ready=String(ready(p));
     const model=!modelSelect.hidden&&modelSelect.value?modelSelect.selectedOptions[0]?.text:'';
     chip.textContent=[selector.selectedOptions[0]?.text.split(' · ')[0],model].filter(Boolean).join(' · ');
