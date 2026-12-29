@@ -165,3 +165,5 @@
 [data-theme=tech] .suggestions>span{font-family:var(--sans)}
 [data-theme=tech] .provider-controls select{font-family:var(--sans)}
 [data-theme=tech] .map-mode button[aria-pressed=true]{background:var(--solid)}
+[data-mode=dark] .listbox{border-color:var(--line-strong);box-shadow:0 16px 40px #00000080}[data-mode=dark] select[aria-expanded="true"]{border-color:var(--accent-line)}
+@supports not (appearance:base-select){[data-mode=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='%23a3a8b3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important}}

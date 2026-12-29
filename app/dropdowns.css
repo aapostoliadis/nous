@@ -20,3 +20,20 @@ select:focus-visible{outline:2px solid #739981;outline-offset:3px}
  select option::checkmark{order:2;margin-left:auto;color:var(--accent,#295b44);font-size:14px}
  dialog select,dialog select option{text-transform:capitalize}
 }
+/* Themed listbox (listbox.js) — replaces the native picker in every browser. */
+select[aria-expanded="true"]{border-color:#91b7a3;box-shadow:0 0 0 3px #295b440a}
+select[aria-expanded="true"]::picker-icon{rotate:180deg}
+.listbox{position:fixed;inset:auto;margin:0;box-sizing:border-box;font-family:var(--sans);font-size:12px;line-height:1.45;color:var(--ink);background:var(--raised,#fff);border:1px solid #e3e5e9;border-radius:16px;padding:6px;max-width:min(360px,calc(100vw - 24px));overflow-y:auto;overscroll-behavior:contain;box-shadow:0 4px 12px #15182308,0 16px 40px #15182312;scrollbar-width:thin;scrollbar-color:var(--line-strong,#cbd2ce) transparent;outline:none}
+.listbox-option{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:38px;box-sizing:border-box;padding:10px 12px;border-radius:10px;color:var(--muted);overflow-wrap:anywhere;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.listbox-option+.listbox-option,.listbox-group+.listbox-option,.listbox-option+.listbox-group,.listbox-group+.listbox-group{margin-top:2px}
+.listbox-option[aria-selected="true"]{background:var(--accent-bg,#e9f1ed);color:var(--accent-strong,#295b44);font-weight:500}
+.listbox-option[aria-selected="true"]::after{content:"\2713";flex:none;color:var(--accent,#295b44);font-size:14px;line-height:1}
+.listbox-option.is-active{background:var(--raised-2,#f3f4f6);color:var(--ink)}
+.listbox-option[aria-selected="true"].is-active{background:var(--accent-bg,#e9f1ed);color:var(--accent-strong,#295b44)}
+.listbox:focus-visible .listbox-option.is-active{outline:1px solid #91b7a3;outline-offset:-1px}
+.listbox-option[aria-disabled="true"]{color:var(--subtle,#9ca3af);cursor:default}
+.listbox-group-label{padding:10px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--subtle,#9ca3af)}
+.listbox-group .listbox-option+.listbox-option{margin-top:2px}
+@media (pointer:coarse){.listbox-option{min-height:44px;font-size:14px}}
+/* Browsers without base-select: drop the native arrow and draw the site's chevron. */
+@supports not (appearance:base-select){select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='%2364666e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important;background-repeat:no-repeat !important;background-position:right 12px center !important;padding-inline-end:34px !important}select:dir(rtl){background-position:left 12px center !important}}

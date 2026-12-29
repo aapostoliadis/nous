@@ -395,7 +395,7 @@
       const next=record.status==='done'&&agentById(a.chainTo);if(next&&!next.archived&&next.id!==a.id&&!(from?.seen||[]).includes(next.id))setTimeout(()=>run(next,`# ${record.title}\n\n${record.answer}`.slice(0,5000),undefined,undefined,{id:record.id,name:a.name,seen:[...(from?.seen||[]),a.id]}));}
   }
   // The studio covers the workspace; inert keeps Tab, screen readers and scroll-into-view out of what sits behind it.
-  function setMode(mode,push=true){document.body.classList.toggle('mode-agents',mode==='agents');sync(push);for(const el of document.body.children)if(el!==root&&!el.matches('dialog,script,#toast'))el.inert=mode==='agents';try{localStorage.setItem(MODE,mode);}catch{}if(mode==='agents')draw();else{document.title=BASE_TITLE;render();$('#agents-toggle')?.focus({preventScroll:true});}}
+  function setMode(mode,push=true){const leaving=document.body.classList.contains('mode-agents');document.body.classList.toggle('mode-agents',mode==='agents');sync(push);for(const el of document.body.children)if(el!==root&&!el.matches('dialog,script,#toast'))el.inert=mode==='agents';try{localStorage.setItem(MODE,mode);}catch{}if(mode==='agents')draw();else{document.title=BASE_TITLE;render();if(leaving)$('#agents-toggle')?.focus({preventScroll:true});}}
 
   const menu=(b,open,focus=true)=>{for(const o of root.querySelectorAll('[data-more][aria-expanded="true"]'))if(o!==b){o.setAttribute('aria-expanded','false');o.nextElementSibling.hidden=true;}const m=b.nextElementSibling;b.setAttribute('aria-expanded',open);m.hidden=!open;if(focus)(open?m.firstElementChild:b).focus();};
   root.addEventListener('keydown',e=>{const m=e.target.closest?.('.ag-menu');if(!m)return;const items=[...m.children],i=items.indexOf(e.target),b=m.previousElementSibling;
