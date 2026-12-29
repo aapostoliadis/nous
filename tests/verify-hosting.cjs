@@ -65,6 +65,9 @@ if(!process.argv.includes('--fixture')){
       const home=await request('/');assert.equal(home.status,200);assert.match(home.body,/<html/i);
       const assets=[...home.body.matchAll(/(?:src|href)="([^"#]+\.(?:js|css|svg|woff2)(?:\?[^"#]*)?)"/g)].map(m=>m[1]).filter(p=>!p.includes('://'));
       assert.ok(assets.length>=14,'All script and stylesheet links must be checked');
+      // Versions are stamped at serve time from each file's content; the source page carries none to maintain by hand.
+      assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'../app/index.html'),'utf8'),/\?v=/,'app/index.html must not carry hand-written ?v= values');
+      for(const asset of assets.filter(a=>/\.(?:js|css)(?:\?|$)/.test(a))){const [name,query]=asset.split('?');assert.equal(query,'v='+require('node:crypto').createHash('sha1').update(fs.readFileSync(path.join(__dirname,'../app',name))).digest('base64url').slice(0,10),`${name} must be served with its content hash`);}
       const cssUrls=new Set();
       for(const asset of assets){const file='/'+asset.replace(/^\//,'').split('?')[0];const res=await request(file);assert.equal(res.status,200,asset);if(file.endsWith('.css'))for(const m of res.body.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g))if(!/^(?:data:|[a-z]+:|#)/i.test(m[1]))cssUrls.add(path.posix.join(path.posix.dirname(file),m[1].split(/[?#]/)[0]));}
       assert.ok(cssUrls.size>=3,'Fonts and images referenced from CSS must be checked');

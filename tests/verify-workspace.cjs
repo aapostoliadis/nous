@@ -75,9 +75,11 @@ l=loadWorkspace('not json');
 assert.deepEqual([l.workspace,l.rejected],[seed,'not json'],'Stored text that cannot be read opens the starting workspace and is handed back for safekeeping');
 w=copy();w.view='decisions';w.selected=first.id;w.askResults={main:{html:'<script>'}};w.showAskResult=true;
 l=loadWorkspace(JSON.stringify(w));
-assert.deepEqual(l.workspace,{...seed,view:'decisions',selected:first.id},'A clean stored workspace loads whole, on the view and the selected card it was left on, with no Ask result');
+assert.deepEqual(l.workspace,{...seed,view:'decisions',selected:first.id,selections:{}},'A clean stored workspace loads whole, on the view and the selected card it was left on, with no Ask result');
 for(const selected of ['missing','<b>',5,null]){w=copy();w.selected=selected;assert.equal(loadWorkspace(JSON.stringify(w)).workspace.selected,null,'A selection that is not a card on the active branch is dropped');}
 w=copy();const elsewhere=w.objects.find(o=>o.branch!==w.branch);if(elsewhere){w.selected=elsewhere.id;assert.equal(loadWorkspace(JSON.stringify(w)).workspace.selected,null,'A card on another branch is not selected');}
+if(elsewhere){w=copy();w.selections={[elsewhere.branch]:elsewhere.id,[w.branch]:elsewhere.id,gone:first.id,[first.branch]:5};assert.deepEqual(loadWorkspace(JSON.stringify(w)).workspace.selections,{[elsewhere.branch]:elsewhere.id},'Each branch keeps its own selected card; one that is not a card on that branch is dropped');}
+for(const selections of ['x',5,null,[first.id]]){w=copy();w.selections=selections;assert.deepEqual(loadWorkspace(JSON.stringify(w)).workspace.selections,{},'Stored selections that are not a branch-to-card map load empty');}
 assert.equal(l.rejected,null,'A clean stored workspace is not set aside');
 for(const view of ['<b>','actions',5]){w=copy();w.view=view;assert.equal(loadWorkspace(JSON.stringify(w)).workspace.view,'map','An unknown view falls back to the map');}
 w=copy();w.objects.push({...first,id:'"><img src=x onerror=alert(1)>'});

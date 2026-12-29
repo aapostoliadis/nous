@@ -20,14 +20,16 @@ function load(stored,{provider}={}){
       addEventListener:record,closest:()=>null,querySelector:()=>element(),querySelectorAll:()=>[]};
     return new Proxy(own,{get:(o,k)=>k in o?o[k]:typeof k==='symbol'?undefined:noop,set:(o,k,v)=>{o[k]=v;return true;}});
   };
+  // The body keeps real class names: leaving Agents is read from its mode-agents class.
+  const classes=()=>{const set=new Set();return {add:(...n)=>n.forEach(x=>set.add(x)),remove:(...n)=>n.forEach(x=>set.delete(x)),toggle:(n,on=!set.has(n))=>{on?set.add(n):set.delete(n);return on;},contains:n=>set.has(n)};};
   // The "✦ Agents" button records what each focus call was given; every other selector gets a fresh permissive element.
   const toggle=Object.assign(element(),{focus:options=>{focused.push(options);}});
-  const document={title:'Nous',body:element(),documentElement:element(),activeElement:null,getElementById:()=>element(),querySelector:s=>s==='#agents-toggle'?toggle:Object.assign(element(),provider&&{'#ai-provider':{value:'anthropic'},'#ai-model':{value:'claude-test'}}[s]),querySelectorAll:()=>[],createElement:()=>element(),addEventListener:record};
+  const document={title:'Nous',body:Object.assign(element(),{classList:classes()}),documentElement:element(),activeElement:null,getElementById:()=>element(),querySelector:s=>s==='#agents-toggle'?toggle:Object.assign(element(),provider&&{'#ai-provider':{value:'anthropic'},'#ai-model':{value:'claude-test'}}[s]),querySelectorAll:()=>[],createElement:()=>element(),addEventListener:record};
   const ctx={document,toast:m=>toasts.push(m),toastTimer:0,$:s=>document.querySelector(s),state:{},save:noop,render:noop,setMode:noop,current:()=>null,
     esc:v=>String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
     localStorage:{getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>{storage.set(k,String(v));},removeItem:k=>{storage.delete(k);}},
     crypto:require('node:crypto').webcrypto,MutationObserver:class{observe(){}disconnect(){}},AbortController,TextDecoder,setTimeout:()=>0,setInterval:()=>0,
-    location:{hash:'',search:'',pathname:'/',href:'http://localhost/'},navigator:{onLine:true},addEventListener:(name,fn)=>{(winHandlers[name]??=[]).push(fn);},
+    location:{hash:'',search:'',pathname:'/',href:'http://localhost/'},navigator:{onLine:true},history:{pushState:noop,replaceState:noop},addEventListener:(name,fn)=>{(winHandlers[name]??=[]).push(fn);},
     fetch:async()=>{throw Error('The agents client test never calls a provider.');}};
   ctx.window=ctx;ctx.__agentsTest={};
   vm.runInNewContext(source,ctx);
@@ -108,6 +110,8 @@ const idShape=/^[A-Za-z0-9_-]{1,64}$/;
   h=load();h.t.setMode('workspace',false);
   assert.equal(h.focused.length,1,'returning to the workspace did not focus the Agents button exactly once');
   assert.equal(h.focused[0]?.preventScroll,true,'returning to the workspace focuses the Agents button without preventScroll, so the page jumps to the top');
+  h.t.setMode('workspace',false);
+  assert.equal(h.focused.length,1,'a workspace that was already showing took focus to the Agents button, which would pull focus on every page load');
 
   // Import and stored ids: ids are written into HTML attributes, so a crafted agents file must not be able to carry markup.
   const bad='x"><img src=x onerror=1>';

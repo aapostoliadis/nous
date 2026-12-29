@@ -15,7 +15,7 @@ const hosted=process.env.VERCEL==='1';
 const hosts=new Set(hosted
   ? [process.env.VERCEL_URL,process.env.VERCEL_PROJECT_PRODUCTION_URL,process.env.VERCEL_BRANCH_URL,...(process.env.NOUS_ALLOWED_HOSTS||'').split(',')].filter(Boolean).map(host=>host.trim().toLowerCase())
   : [`localhost:${port}`,`127.0.0.1:${port}`]);
-const publicFiles=new Set(['index.html','app.js','ask.js','connections.js','map-fullscreen.js','style.css','kit-theme.css','dropdowns.css','map-fullscreen.css','ask.css','connections.css','thinking-orbs.js','audio-tools.js','dictation.js','ux-refinements.css','dark-theme.css','theme.js','agents.js','agents.css','vendor/thinking-orbs/engine.es.js']);
+const publicFiles=new Set(['index.html','app.js','ask.js','connections.js','map-fullscreen.js','style.css','kit-theme.css','dropdowns.css','map-fullscreen.css','ask.css','connections.css','thinking-orbs.js','audio-tools.js','dictation.js','ux-refinements.css','dark-theme.css','theme.js','agents.js','agents.css','listbox.js','vendor/thinking-orbs/engine.es.js']);
 function json(res,code,data){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
 async function handler(req,res){
   const host=String(req.headers.host||'').toLowerCase();
@@ -63,10 +63,20 @@ async function handler(req,res){
   const file=path.resolve(root,relative);
   if(!file.startsWith(root+path.sep)) return json(res,403,{error:'Invalid path.'});
   let data;try{data=await fs.promises.readFile(file);}catch{return json(res,404,{error:'Not found.'});}
+  if(relative==='index.html')data=Buffer.from(await stampAssets(data.toString('utf8')));
   res.setHeader('Content-Type',({'html':'text/html; charset=utf-8','js':'text/javascript','css':'text/css','svg':'image/svg+xml','png':'image/png','webp':'image/webp','woff2':'font/woff2'})[path.extname(file).slice(1)]);res.setHeader('Cache-Control','no-cache');res.setHeader('X-Content-Type-Options','nosniff');const etag='"'+crypto.createHash('sha1').update(data).digest('base64url')+'"';res.setHeader('ETag',etag);if(relative==='index.html'){res.setHeader('Content-Security-Policy',CSP);res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy',PERMISSIONS);}
   // no-cache makes the browser revalidate every load; this lets an unchanged file cost a 304 instead of its full body.
   if(String(req.headers['if-none-match']||'').split(',').map(s=>s.trim().replace(/^W\//,'')).includes(etag)){res.statusCode=304;return res.end();}
   res.end(req.method==='HEAD'?undefined:data);
+}
+// index.html names its scripts and styles without versions; each gets ?v=<content hash> as it is served, so a changed file always has a new URL.
+const stamps=new Map(),assetRef=/\b(href|src)="([\w.-]+\.(?:css|js))(?:\?[^"]*)?"/g;
+async function stampAssets(html){
+  const hashes={};
+  await Promise.all([...new Set([...html.matchAll(assetRef)].map(m=>m[2]))].filter(name=>publicFiles.has(name)).map(async name=>{
+    try{const file=path.join(root,name),stat=await fs.promises.stat(file),key=stat.mtimeMs+':'+stat.size;let hit=stamps.get(name);if(!hit||hit.key!==key){hit={key,hash:crypto.createHash('sha1').update(await fs.promises.readFile(file)).digest('base64url').slice(0,10)};stamps.set(name,hit);}hashes[name]=hit.hash;}catch{}
+  }));
+  return html.replace(assetRef,(match,attr,name)=>hashes[name]?`${attr}="${name}?v=${hashes[name]}"`:match);
 }
 module.exports=handler;
 if(require.main===module){
