@@ -258,3 +258,15 @@ html{scroll-padding-bottom:82px}
   .key-needed{display:inline-flex;align-items:center;min-height:44px}
   #command-form button[type="submit"]{margin-inline-start:4px}
 }
+/* Narrow screens: keep the goal eyebrow on one line, and stack each
+   unplaced item above its Place button so the two never collide. */
+.goal-copy .eyebrow{white-space:nowrap}
+/* <details> does not lay its list out as a flex child, so the list never
+   scrolled and spilled past the tray. Scroll the tray itself. */
+.map-tray{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+@media(max-width:480px){
+  .map-tray li{flex-wrap:wrap}
+  .map-tray .tray-object{flex:1 1 100%}
+  .map-tray .tray-place{margin-left:auto}
+}
+@media(max-width:374px){.goal-copy .eyebrow .hairline{display:none}}

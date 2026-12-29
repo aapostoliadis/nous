@@ -122,7 +122,7 @@
     return `<aside class="ag-side"><div class="ag-brand"><span class="nous-artwork brand-artwork" aria-hidden="true"></span><small>AGENTS</small></div>
       <button type="button" class="ag-new" data-act="new">＋ New agent</button>
       <nav aria-label="Agents">${item('ready','Ready for you','◉',n,n===1?'result':'results')}${running?`<button type="button" data-open="${esc(running.agentId)}" class="ag-doing"><span class="ag-ico ag-pulse" aria-hidden="true">◌</span>Doing for you<b>1<span class="sr-only"> running</span></b></button>`:''}${item('agents','My agents','◇',listed().length,listed().length===1?'agent':'agents')}${item('templates','Templates','▦')}${item('settings','Settings','⚙')}</nav>
-      <div class="ag-side-foot"><button type="button" data-act="workspace"><span class="ag-long">Thinking w</span><span class="ag-short">W</span>orkspace →</button><span class="ag-model" title="Provider and model used for runs">${esc(pick().label)}</span></div></aside>`;
+      <div class="ag-side-foot"><button type="button" data-act="workspace"><span class="ag-long">Thinking workspace</span><span class="ag-short">Workspace</span> →</button><span class="ag-model" title="Provider and model used for runs">${esc(pick().label)}</span></div></aside>`;
   }
   const header=(eyebrow,h1,lede='')=>`<header class="ag-head"><div class="ag-eyebrow">${eyebrow}</div><h1 tabindex="-1">${h1}</h1>${lede?`<p class="ag-lede">${lede}</p>`:''}</header>`;
   // Past runs on an agent's page can be repeated as they were, or loaded into the request box to change first.
