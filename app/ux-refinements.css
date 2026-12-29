@@ -228,3 +228,24 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 /* UX audit quick wins: readable body text, and the missing-key status is an action */
 .context-lead,.node p{font-size:14px}
 .key-needed{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:24px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* UX audit medium effort: compact goal header, focus scrolled clear of the pinned command bar, 44px mobile targets */
+.goal-header{min-height:0;padding-top:6px;padding-bottom:10px}
+.action-peek{padding-top:7px;padding-bottom:7px}
+.action-peek strong{margin:1px 0}
+html{scroll-padding-bottom:82px}
+@media(min-width:851px){
+  .goal-copy{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px;row-gap:2px}
+  .goal-copy .eyebrow{flex:0 0 100%}
+  .goal-copy .goal-bottom{flex:1 1 240px;min-width:0}
+  .goal-header h1{font-size:24px;line-height:1.2;margin:6px 0 2px}
+  .viewbar{height:66px;padding-bottom:6px}
+}
+@media(max-width:850px){
+  html{scroll-padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .goal-header{padding-top:8px;padding-bottom:12px}
+  .goal-header h1{font-size:21px;line-height:1.25}
+  .views button{min-width:44px}
+  .view-right button,.agents-toggle,#theme-button,.tray-place{min-height:44px}
+  #theme-button{min-width:44px}
+}
