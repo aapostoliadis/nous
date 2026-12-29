@@ -213,7 +213,7 @@ dialog .field-hint{display:block;margin-top:6px;font-size:12px;font-weight:400;l
 /* The Ask input drops its own outline, so the bar shows the keyboard focus ring. */
 #command-form:has(#command:focus-visible){outline:3px solid var(--accent,#295b44);outline-offset:2px}
 /* Five tab labels need 255px. Below 375px, trim the padding around them so they stay apart. */
-@media(max-width:374px){.viewbar{padding-left:8px;padding-right:8px}.views{gap:2px}.views button{padding:0 3px}.top-actions .agents-toggle{padding:6px 9px}}
+@media(max-width:374px){.viewbar{padding-left:8px;padding-right:8px}.views{gap:2px}.views button{padding:0 3px}.top-actions .agents-toggle{padding:6px 9px}.topbar{gap:8px}.top-actions{gap:6px}}
 /* Below 320px the logo and the three top actions need 299px. A smaller logo and tighter side padding keep the Help button on the page. */
 @media(max-width:319px){.topbar{padding:0 12px}.brand-artwork{--art-scale:.1}}
 /* Below 300px the same row needs another step down. It fits to 273px wide. */
@@ -248,4 +248,13 @@ html{scroll-padding-bottom:82px}
   .views button{min-width:44px}
   .view-right button,.agents-toggle,#theme-button,.tray-place{min-height:44px}
   #theme-button{min-width:44px}
+}
+
+/* Mobile targets: later compact rules had overridden the 44px rules above. Visuals stay compact; the hit box grows to 44px. */
+@media(max-width:850px){
+  :is(.brand,#edit-context,.inspector-eyebrow button,#command-form button){position:relative}
+  :is(.brand,#edit-context,.inspector-eyebrow button,#command-form button)::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .model-chip,#command,.context-group li>button{min-height:44px}
+  .key-needed{display:inline-flex;align-items:center;min-height:44px}
+  #command-form button[type="submit"]{margin-inline-start:4px}
 }
