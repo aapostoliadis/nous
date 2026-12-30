@@ -156,4 +156,24 @@ assert.ok(source.includes("render();([...document.querySelectorAll('#surface [da
 const audioSource=fs.readFileSync(path.join(__dirname,'..','app','audio-tools.js'),'utf8');
 assert.ok(audioSource.includes("t.objectStore('clips').delete(id);t.oncomplete=resolve")&&audioSource.includes("objectStore('clips').getAllKeys()"),'remove and keys must use the clips store');
 
-console.log('PASS workspace: backups and the stored workspace are cleaned, damaged ones are set aside and can be downloaded or discarded, a failed save says so, an object can be deleted from a branch, unused clips are swept, and clips travel with a backup');
+// Round trip: what Back up workspace writes, Restore reads back whole.
+const written=source.match(/download\('Nous-workspace\.json',(JSON\.stringify\(\{nous:'workspace'[^\n]*?\},null,2\)),'application\/json'\)/);
+assert.ok(written,'app.js must build the backup text in one expression');
+const backupText=new Function('state','audio','return '+written[1]);
+const live=copy();
+Object.assign(live,{view:'decisions',selected:first.id,selections:{[first.branch]:first.id},askResults:{main:{html:'<b>'}},showAskResult:true});
+live.objects[0]={...live.objects[0],audioId:clip,pos:{x:10,y:20},quote:'q'};
+const fileText=backupText(live,{[clip]:sound}),file=JSON.parse(fileText),back=readWorkspace(fileText);
+assert.equal(file.nous,'workspace');
+assert.ok(!('askResults' in file.workspace)&&!('showAskResult' in file.workspace),'A backup must not carry Ask results');
+assert.deepEqual(file.workspace.selections,live.selections,'A backup carries the per-branch selections');
+assert.equal(back.skipped,0,'Nothing a backup writes may be skipped on restore');
+assert.deepEqual(back.audio,{[clip]:sound},'A clip in use must come back');
+for(const k of ['goal','subtitle','constraints','branch','action','branches','objects','history'])assert.deepEqual(back.workspace[k],live[k],`Restore must return ${k} unchanged`);
+assert.equal(back.workspace.view,'map','Restore opens on the map');
+assert.equal(back.workspace.selected,null,'Restore selects nothing');
+assert.ok(!('selections' in back.workspace)&&!('askResults' in back.workspace),'Restore must not bring back selections or Ask results');
+const again=readWorkspace(backupText(back.workspace,back.audio));
+assert.deepEqual(again,back,'A second backup and restore must change nothing');
+
+console.log('PASS workspace: backups and the stored workspace are cleaned, damaged ones are set aside and can be downloaded or discarded, a failed save says so, an object can be deleted from a branch, unused clips are swept, clips travel with a backup, and a backup restores whole');
