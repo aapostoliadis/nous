@@ -270,3 +270,4 @@ html{scroll-padding-bottom:82px}
   .map-tray .tray-place{margin-left:auto}
 }
 @media(max-width:374px){.goal-copy .eyebrow .hairline{display:none}}
+@media(max-width:340px){.viewbar{padding-left:4px;padding-right:4px}.views{gap:0;padding:2px}}
