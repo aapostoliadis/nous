@@ -92,7 +92,7 @@
 [data-mode=dark] :is(#dictation-feedback,.stream-status,#last-ask-result,#connections,#audio-tools,#cancel-ask,#refresh-models,.connection-card span,.connection-card [role=status],.audio-result a,.audio-artifact a){color:var(--accent)}
 [data-mode=dark] :is(#dictation-feedback button,#dictation-overflow,#audio-tools,#audio-file){background:var(--raised);border-color:var(--line)}
 [data-mode=dark] :is(#connection-status,#cancel-ask,.connection-card small,.audio-description,.audio-note,#audio-file){color:var(--muted)}
-[data-mode=dark] .provider-controls select{border-color:var(--accent-line)}
+[data-mode=dark] .provider-controls select{border-color:var(--control-line)}
 [data-mode=dark] .connection-card,[data-mode=dark] .audio-result{border-color:var(--line)}
 :where([data-mode=dark]) .model-chip{border-color:var(--line-strong);color:var(--ink)}
 [data-mode=dark] .model-chip::after{color:var(--muted)}

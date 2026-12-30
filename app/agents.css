@@ -2,10 +2,12 @@
 .agents-app{display:none}
 body.mode-agents{overflow:hidden}
 body.mode-agents .agents-app{display:grid}
-.agents-app{
+.agents-app,.ag-keys{
   --ag-bg:var(--paper);--ag-card:var(--raised,#fff);--ag-card-line:var(--line);--ag-ink:var(--ink);--ag-muted:var(--muted);--ag-line:var(--line);
   --ag-accent:var(--accent,var(--green));--ag-accent-2:var(--accent,var(--green));--ag-accent-ink:var(--on-solid,#fff);--ag-accent-text:var(--accent,var(--green));--ag-cta:var(--solid,var(--green));--ag-soft:var(--green-light);--ag-shadow:var(--card-shadow);
-  --ag-blur:none;--ag-radius:var(--card-radius,20px);--ag-serif:var(--sans,system-ui,sans-serif);--ag-mono:var(--sans,system-ui,sans-serif);
+  --ag-blur:none;--ag-radius:var(--card-radius,20px);--ag-serif:var(--sans,system-ui,sans-serif);--ag-mono:var(--sans,system-ui,sans-serif)
+}
+.agents-app{
   position:fixed;inset:0;z-index:40;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;background:var(--ag-bg);color:var(--ag-ink);font-family:var(--sans,system-ui,sans-serif)
 }
 .agents-app button{font:inherit;color:inherit;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
