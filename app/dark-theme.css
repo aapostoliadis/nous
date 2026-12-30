@@ -118,7 +118,7 @@
 [data-mode=dark] .review-scrim{background:#000}
 
 /* Dialogs, menus, toast */
-[data-mode=dark] dialog{border-color:var(--line);box-shadow:0 24px 90px #00000099}
+[data-mode=dark] dialog{border-color:var(--control-line);box-shadow:0 24px 90px #00000099}
 [data-mode=dark] dialog::backdrop{background:#00000099}
 [data-mode=dark] :is(dialog input,dialog textarea,dialog select,.surface-heading select,.inspector-state){background:var(--raised);border-color:var(--control-line);color:var(--ink)}
 @media(hover:hover){[data-mode=dark] select:hover{background-color:var(--raised-2);border-color:var(--accent)}}
