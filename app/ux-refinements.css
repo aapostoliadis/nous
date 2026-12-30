@@ -21,7 +21,7 @@ dialog:has(#audio-form){width:min(660px,calc(100vw - 32px));max-height:calc(100d
 @media(max-width:850px){
  .viewbar{height:auto;flex-wrap:wrap}.views{width:max-content;min-width:100%;justify-content:space-between;overflow:visible}.views button{min-height:44px;flex:1 0 auto;padding:0 5px;font-size:12px}.views button span{display:none}.view-right{margin-left:auto}
  .provider-controls{display:grid;grid-template-columns:1fr 1fr 44px;align-items:center;width:100%}.provider-controls select{width:100%;min-width:0!important;max-width:none!important;font-size:13px}#connection-status{grid-column:1/-1}#connections,#audio-tools,#cancel-ask{min-height:44px}#connection-orb{grid-column:3;grid-row:2}#connection-status{padding-right:30px}#audio-tools{grid-column:1}#connections{grid-column:2}#cancel-ask{grid-column:3}
- #command{font-size:16px;min-width:0}#command-form button{min-width:44px;min-height:44px}.command-context b{font-size:12px}.suggestions{flex-wrap:wrap}.suggestions button{min-height:44px;font-size:12px}.command-dock{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ #command{font-size:16px;min-width:0}#command-form button{min-width:44px;min-height:44px}.command-context b{font-size:12px}.suggestions{flex-wrap:wrap}.suggestions button{min-height:44px;font-size:12px}
  .topbar #save-status{font-size:12px;max-width:95px}.source-note,.context-footer{font-size:12px}.inspector-body,.doc-section p,.branch-card p,.decision-row p{font-size:16px}
  .map-tools{right:12px;bottom:12px}.audio-layout{grid-template-columns:1fr}.audio-wide{grid-column:auto}dialog{padding:24px}dialog input,dialog select,dialog textarea{font-size:16px!important}.decision-row{grid-template-columns:1fr}.decision-row .row-meta{grid-column:1}.action-footer button,.branch-tools button,.inspector-controls button{min-height:44px}.surface-frame{min-height:420px}
 }
@@ -47,7 +47,7 @@ dialog:has(#audio-form){width:min(660px,calc(100vw - 32px));max-height:calc(100d
 .is-map .map-viewport{cursor:grab}.is-map .map-viewport button,.is-map .map-viewport select{cursor:pointer}
 #surface.map-is-dragging,#surface.map-is-dragging *{cursor:grabbing!important;user-select:none}
 #surface.map-pointer-focused:focus,#surface.map-is-dragging:focus{outline:none}
-#command-form #ask-microphone{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #d7e3da;background:var(--accent-bg,#edf4ef);color:var(--accent,#295b44);box-shadow:none}
+#command-form #ask-microphone{display:grid;place-items:center;flex:none;border:1px solid #d7e3da;background:var(--accent-bg,#edf4ef);color:var(--accent,#295b44);box-shadow:none}
 @media(hover:hover){#command-form #ask-microphone:hover{background:var(--raised-2,#e1ece5)}}#command-form #ask-microphone[aria-pressed=true]{color:var(--red,#ad231b);background:var(--red-bg,#feeceb);border-color:#e6b4b1}
 #command-form #ask-microphone:disabled{cursor:wait;opacity:.55}
 #dictation-feedback{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px;color:#295b44}#dictation-feedback[data-error=true]{color:var(--red,#ad231b)}#dictation-feedback button{min-height:40px;padding:6px 12px;border:1px solid #d7e3da;border-radius:12px;background:#fff;font-size:12px}#dictation-overflow{width:100%;min-height:90px;border:1px solid #d7e3da;border-radius:12px;padding:12px;font:inherit;background:#fff}
@@ -122,9 +122,10 @@ kbd{color:#5d6558}
 /* Unplaced objects wait in a tray until they are positioned on the map. */
 .map-tray{position:absolute;top:12px;right:12px;z-index:3;width:260px;max-height:calc(100% - 24px);display:flex;flex-direction:column;background:#fff;border:1px solid #e0e6e2;border-radius:14px;box-shadow:0 10px 25px #1518230f;cursor:default}
 .map-tray summary{padding:10px 14px;font-size:12px;font-weight:600;color:#295b44;cursor:pointer;list-style-position:inside}
+@media(max-width:850px){.map-tray summary{padding-block:13px}}
 .map-tray summary:focus-visible{outline:2px solid #295b44;outline-offset:-2px;border-radius:12px}
 .map-tray>p{margin:0;padding:0 14px 8px;font-size:12px;color:#5b6168}
-.map-tray ul{margin:0;padding:0 8px 8px;list-style:none;overflow-y:auto;min-height:0}
+.map-tray ul{margin:0;padding:0 8px 4px;list-style:none;overflow-y:auto;min-height:0}
 .map-tray li{display:flex;align-items:center;gap:6px;padding:4px;border-radius:10px;cursor:grab}
 @media(hover:hover){.map-tray li:hover{background:#f4f6f5}}
 .tray-object{flex:1;min-width:0;display:grid;gap:3px;justify-items:start;padding:6px;border:0;background:none;text-align:left;font:inherit}
