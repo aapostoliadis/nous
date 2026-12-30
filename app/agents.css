@@ -292,7 +292,7 @@ body.mode-agents .agents-app{display:grid}
 .ag-keys dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 16px}
 .ag-keys dt,.ag-keys dd{margin:0}
 .ag-keys kbd{display:inline-block;min-width:1.5em;padding:2px 6px;border:1px solid var(--ag-line,#d9d4c7);border-radius:4px;font:12px/1.4 var(--ag-mono,ui-monospace,monospace);text-align:center}
-.ag-keys button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ag-line,#d9d4c7);background:transparent;color:inherit;cursor:pointer}
+.ag-keys button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--control-line,#848d9e);background:transparent;color:inherit;cursor:pointer}
 @media (max-width:480px){.ag-retry select,.ag-schedule select{flex:1 1 100%;min-width:0}.ag-offer .ag-primary{width:100%}}
 
 /* Report card: headline stats, ranked items with tags, sources. */
