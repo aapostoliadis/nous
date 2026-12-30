@@ -96,7 +96,7 @@ h3{font-size:14px!important}
  body:not(.map-fullscreen) #inspector{height:auto}
  body:not(.map-fullscreen) .inspector-scroll{height:auto;overflow:visible}
  /* Only the Ask input stays in reach while the page scrolls; context and suggestions scroll with the page. */
- body:not(.map-fullscreen) #command-form{position:fixed;left:32px;right:32px;bottom:16px;z-index:5;background:#fffffff2;border-color:#e0e6e2;box-shadow:0 8px 28px #1518231f}
+ body:not(.map-fullscreen) #command-form{position:fixed;left:32px;right:32px;bottom:16px;z-index:5;background:#fffffff2;border-color:var(--control-line);box-shadow:0 8px 28px #1518231f}
  body:not(.map-fullscreen){padding-bottom:82px}
  body:not(.map-fullscreen)::after{content:'';position:fixed;left:0;right:0;bottom:0;height:82px;z-index:4;background:#f3f4f6eb;backdrop-filter:blur(18px);pointer-events:none}
 }
@@ -186,7 +186,7 @@ body.review-open{overflow:hidden}
 @media(max-width:850px){
  .map-mode button{min-height:44px}
  .map-viewport>.map-mode~.map-tray{width:auto;max-width:calc(100% - 150px)}
- body:not(.map-fullscreen) #command-form{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;background:#fffffff2;border-color:#e0e6e2;box-shadow:0 8px 28px #15182326}
+ body:not(.map-fullscreen) #command-form{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;background:#fffffff2;border-color:var(--control-line);box-shadow:0 8px 28px #15182326}
  body:not(.map-fullscreen){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 }
 /* Small text links still get a 24px click target. */

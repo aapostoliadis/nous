@@ -15,13 +15,32 @@ assert.equal(t.bg,'#1e1e1e');assert.equal(t.ink,'#ffffff');assert.equal(t.accent
 
 const lum=h=>{assert.match(h,/^#[0-9a-f]{6}$/,`Expected a 6-digit hex colour, got ${h}`);const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-const need=(fg,bg,min)=>{const r=ratio(t[fg],t[bg]);assert.ok(r>=min,`--${fg} on --${bg} is ${r.toFixed(2)}:1, needs ${min}:1`)};
+// Every failing pair is collected, so one run names them all.
+const low=[];
+const tokens=text=>{const o={};for(const m of text.matchAll(/--([a-z0-9-]+):([^;}]+)/g))o[m[1]]=m[2].trim();return o};
+const checker=(name,map)=>(fg,bg,min)=>{const r=ratio(map[fg],map[bg]);if(r<min)low.push(`${name}: --${fg} on --${bg} is ${r.toFixed(2)}:1, needs ${min}:1`)};
 
-for(const bg of['bg','surface','raised','raised-2']){need('ink',bg,4.5);need('muted',bg,4.5);need('accent',bg,4.5);need('accent-strong',bg,4.5)}
-for(const bg of['bg','surface','raised'])need('subtle',bg,4.5);
-need('accent-strong','accent-bg',4.5);need('ink','accent-bg',4.5);need('ink','blue-bg',4.5);
-need('on-solid','solid',4.5);need('on-solid','solid-hover',4.5);
-need('solid','bg',3);need('line-strong','bg',3);
+// Tech Innovation and Warm ink share token names, so they share the pairs.
+const warm=css.match(/:root\[data-theme=warm\]\{([^}]*)\}/);
+assert.ok(warm,'dark-theme.css must define :root[data-theme=warm]');
+for(const [name,map] of[['Tech Innovation',t],['Warm ink',tokens(warm[1])]]){
+  const need=checker(name,map);
+  for(const bg of['bg','surface','raised','raised-2']){need('ink',bg,4.5);need('muted',bg,4.5);need('accent',bg,4.5);need('accent-strong',bg,4.5)}
+  for(const bg of['bg','surface','raised'])need('subtle',bg,4.5);
+  need('accent-strong','accent-bg',4.5);need('ink','accent-bg',4.5);need('ink','blue-bg',4.5);
+  need('on-solid','solid',4.5);need('on-solid','solid-hover',4.5);
+  need('solid','bg',3);for(const bg of['bg','surface','raised'])need('control-line',bg,3);
+}
+
+// Light has no block of its own: its tokens are the plain :root rules, and a later stylesheet wins, in the order index.html loads them.
+const light={white:'#ffffff'};
+for(const f of['style.css','kit-theme.css','ux-refinements.css'])for(const m of read(f).matchAll(/(?:^|[}\/])\s*:root\{([^}]*)\}/g))Object.assign(light,tokens(m[1]));
+{
+  const need=checker('Light',light);
+  for(const bg of['paper','white','green-light']){need('ink',bg,4.5);need('muted',bg,4.5);need('green',bg,4.5)}
+  need('danger-text','danger-bg',4.5);need('control-line','paper',3);need('control-line','white',3);
+}
+assert.deepEqual(low,[],'Text and controls must meet contrast minimums');
 
 // Fonts: both weights declared, the files exist, and the style uses them.
 for(const w of['400','700']){
@@ -57,4 +76,4 @@ assert.equal(boot('system',true).theme,'tech','System on a dark system must reso
 assert.equal(boot('system',false).theme,'light','System on a light system must resolve to Light');
 for(const old of['dark','graphite','forest'])assert.equal(boot(old).theme,'tech',`The removed style "${old}" must open in Tech Innovation`);
 
-console.log('PASS theme: Tech Innovation tokens, contrast, fonts, menu wiring and default.');
+console.log('PASS theme: Tech Innovation tokens, fonts, menu wiring and default; contrast in Tech Innovation, Warm ink and Light.');
