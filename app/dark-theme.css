@@ -14,7 +14,7 @@
   --shadow:0 2px 4px #0000002e,0 10px 25px #00000038;
   --paper:var(--bg);--danger-bg:var(--red-bg);--danger-text:var(--red);--green-light:var(--accent-bg);--card-shadow:var(--shadow)}
 :root[data-theme=warm]{
-  --bg:#161512;--surface:#1d1c18;--raised:#25231e;--raised-2:#2e2b25;--line:#34312a;--line-strong:#454037;--control-line:#756c5d;
+  --bg:#161512;--surface:#1d1c18;--raised:#25231e;--raised-2:#2e2b25;--line:#34312a;--line-strong:#454037;--control-line:#7b7162;
   --ink:#ece8df;--muted:#aaa497;--subtle:#8f8a7e;
   --accent:#9cc4a4;--accent-strong:#bcdcc2;--accent-bg:#232a22;--accent-line:#3c4a3d;
   --solid:#ece8df;--on-solid:#161512;--solid-hover:#9cc4a4;
@@ -24,7 +24,7 @@
 @font-face{font-family:'DejaVu Sans';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/dejavu-sans-latin-400-normal.woff2') format('woff2')}
 @font-face{font-family:'DejaVu Sans';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/dejavu-sans-latin-700-normal.woff2') format('woff2')}
 :root[data-theme=tech]{
-  --bg:#1e1e1e;--surface:#252525;--raised:#2d2d2d;--raised-2:#363636;--line:#3a3a3a;--line-strong:#6b6b6b;--control-line:#767676;
+  --bg:#1e1e1e;--surface:#252525;--raised:#2d2d2d;--raised-2:#363636;--line:#3a3a3a;--line-strong:#6b6b6b;--control-line:#7c7c7c;
   --ink:#ffffff;--muted:#b8b8b8;--subtle:#9a9a9a;
   --accent:#00ffff;--accent-strong:#80ffff;--accent-bg:#0a2a3a;--accent-line:#0a5a70;
   --solid:#0066ff;--on-solid:#ffffff;--solid-hover:#0052cc;
